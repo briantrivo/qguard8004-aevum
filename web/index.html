@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QGuard8004 — Post-Quantum ERC-8004 &amp; tUSD8 x402 Escrow for QDay Aevum</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #090714;
+      --card: #120f24;
+      --border: #2a224d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --purple: #a855f7;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #1f1147 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 22px 32px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      background: rgba(18, 15, 36, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img { width: 38px; height: 38px; flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px; font-family: var(--mono); padding: 3px 8px; border-radius: 999px;
+      background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4);
+    }
+    .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rpc-pill {
+      font-family: var(--mono); font-size: 12px; padding: 7px 12px; border-radius: 999px;
+      background: #0d0a1c; border: 1px solid #2c2455; color: var(--cyan);
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    button, select, input {
+      background: #0f0c20; color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 12px; font-size: 13px; font-family: var(--sans);
+    }
+    button { cursor: pointer; }
+    button.primary {
+      background: linear-gradient(135deg, #a855f7, #22d3ee); color: #090714; font-weight: 700; border: none;
+    }
+    button:hover { border-color: var(--cyan); }
+    .kpis {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px; min-width: 0;
+    }
+    .kpi .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 25px; font-weight: 800; font-family: var(--mono); margin: 6px 0 3px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); word-break: break-word; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 10px; font-weight: 600; background: #0e0b1f; color: var(--muted); border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.55);
+    }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 16px; }
+    .grid-eq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; min-width: 0;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 15.5px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .mono { font-family: var(--mono); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #201a3d; text-align: left; word-break: break-word; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: var(--mono); }
+    .ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .bad { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .warn-b { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .card-item {
+      padding: 10px 12px; background: #0c091a; border: 1px solid #231c42; border-radius: 10px; margin-bottom: 10px;
+    }
+    pre.code-box {
+      margin: 0; background: #080612; border: 1px solid var(--border); border-radius: 10px; padding: 13px;
+      font-family: var(--mono); font-size: 12px; line-height: 1.48; color: #dbeafe;
+      white-space: pre-wrap; word-break: break-word; max-height: 410px; overflow-y: auto;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .form-grid label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .form-grid input, .form-grid select { width: 100%; }
+    .svg-wrap { width: 100%; background: #080612; border: 1px solid #221b40; border-radius: 10px; padding: 10px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+    .hidden { display: none !important; }
+    @media (max-width: 960px) { .kpis, .grid-2, .grid-eq, .form-grid { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.svg" alt="QGuard8004 Logo" />
+        <div>
+          <h1>QGuard8004 <span class="tag">Aevum Chain 44005 · ERC-8004 + x402</span></h1>
+          <p>Post-Quantum ERC-8004 Agent Identity Registry paired with bounded <span class="mono">tUSD8</span> x402 Spending-Cap &amp; Replay Escrow</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="rpc-pill">
+          <span class="dot" id="rpcDot"></span>
+          <span id="rpcText">Aevum RPC: Probing...</span>
+        </div>
+        <button class="primary" id="btnRefreshChain">Probe Aevum RPC</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="label">QDay Aevum Chain ID</div>
+        <div class="val" id="kpiChain">44005</div>
+        <div class="sub" id="kpiBlockSub">Live block probing...</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Official tUSD8 Supply</div>
+        <div class="val" id="kpiSupply">--</div>
+        <div class="sub mono">0x45656983...fd7233483 (6 dec)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">ERC-8004 PQ Agents</div>
+        <div class="val" id="kpiAgents">3</div>
+        <div class="sub">2 PQ-Verified · 1 Rogue Blocked</div>
+      </div>
+      <div class="kpi">
+        <div class="label">x402 Guardrail Checks</div>
+        <div class="val" id="kpiChecks">0</div>
+        <div class="sub" id="kpiChecksSub">Per-tx cap, daily cap, PQ key &amp; nonce</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" id="btnTabRegistry" data-tab="registry">Aevum Chain &amp; ERC-8004 Registry</button>
+      <button class="tab-btn" id="btnTabX402" data-tab="x402">tUSD8 x402 Settlement Guard</button>
+      <button class="tab-btn" id="btnTabSolidity" data-tab="solidity">Solidity Contract &amp; Calldata</button>
+      <button class="tab-btn" id="btnTabArch" data-tab="arch">Architecture &amp; Explorer</button>
+    </nav>
+
+    <!-- TAB 1: REGISTRY -->
+    <section id="tab-registry" class="grid-2">
+      <div class="panel">
+        <h2>ERC-8004 Agent Identity &amp; Cap Registry <span class="muted">Post-Quantum Commitments</span></h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Agent</th><th>Reputation</th><th>PQ Commitment</th><th>Daily Used / Cap (tUSD8)</th><th>Status</th></tr>
+          </thead>
+          <tbody id="agentsTbody"></tbody>
+        </table>
+        <h2 style="margin-top:16px;">Daily Cap Utilization (%)</h2>
+        <div class="svg-wrap" id="capSvgWrap"></div>
+      </div>
+      <div class="panel">
+        <h2>Live QDay Aevum Testnet Telemetry</h2>
+        <div class="card-item" id="chainDetailCard">Probing https://rpc-test.qday.info ...</div>
+        <h2 style="margin-top:16px;">Security Guardrail Rules</h2>
+        <div class="card-item">
+          <div class="badge ok">1. PQ COMMITMENT</div>
+          <div style="margin-top:4px;font-weight:700;font-size:13px;">Requires non-zero ML-DSA / SPHINCS+ <span class="mono">pqKeyCommitment</span></div>
+          <div class="muted">Prevents legacy/unverified keys from settling treasury funds.</div>
+        </div>
+        <div class="card-item">
+          <div class="badge ok">2. ERC-8004 REPUTATION</div>
+          <div style="margin-top:4px;font-weight:700;font-size:13px;">Enforces minimum reputation score &ge; 70.0</div>
+          <div class="muted">Low-reputation hotkeys are rejected at <span class="mono">403 BLOCKED</span>.</div>
+        </div>
+        <div class="card-item">
+          <div class="badge ok">3. REPLAY NONCE + CAP</div>
+          <div style="margin-top:4px;font-weight:700;font-size:13px;">Single-use <span class="mono">paymentNonce</span> + 24h rolling <span class="mono">tUSD8</span> cap</div>
+          <div class="muted">Duplicate HTTP 402 proof replays fail immediately with <span class="mono">409</span>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: X402 SIMULATOR -->
+    <section id="tab-x402" class="grid-2 hidden">
+      <div class="panel">
+        <h2>Execute HTTP 402 &rarr; 200 tUSD8 Settlement</h2>
+        <div class="form-grid">
+          <div>
+            <label for="selAgent">Agent Identity (ERC-8004)</label>
+            <select id="selAgent">
+              <option value="1">#1 QDay Alpha Research (Rep 92.4, Cap 25/100)</option>
+              <option value="2">#2 Aevum Treasury Arb Bot (Rep 81.0, 210/250 used)</option>
+              <option value="3">#3 Unverified Rogue Scraper (Rep 41.5, No PQ Key)</option>
+            </select>
+          </div>
+          <div>
+            <label for="inpAmount">Payment Amount (tUSD8)</label>
+            <input type="number" id="inpAmount" value="12.5" step="0.5" min="0" />
+          </div>
+          <div>
+            <label for="inpNonce">Unique Payment Nonce</label>
+            <input type="text" id="inpNonce" value="qday-x402-nonce-101" />
+          </div>
+          <div>
+            <label for="inpPayee">Recipient Address</label>
+            <input type="text" id="inpPayee" value="0x9999999999999999999999999999999999991234" />
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="primary" id="btnSimulatePay">Settle x402 Payment</button>
+          <button id="btnSimulateReplay">Test Replay Attack</button>
+          <button id="btnSimulateCap">Test Cap Breach (45 tUSD8)</button>
+        </div>
+        <div class="card-item" id="lastDecisionCard">
+          <div class="muted">Click "Settle x402 Payment" to verify ERC-8004 reputation, PQ key commitment &amp; nonce replay protection.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Live x402 Policy Audit Log</h2>
+        <table>
+          <thead>
+            <tr><th>Flow</th><th>Agent</th><th>Amount</th><th>Nonce</th><th>Reason</th></tr>
+          </thead>
+          <tbody id="auditLogTbody">
+            <tr><td colspan="5" class="muted">No settlements executed yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: SOLIDITY & CALLDATA -->
+    <section id="tab-solidity" class="grid-eq hidden">
+      <div class="panel">
+        <h2>QGuard8004Vault.sol (Solidity ^0.8.24)</h2>
+        <pre class="code-box" id="solCodeBox">Loading Solidity vault contract...</pre>
+      </div>
+      <div class="panel">
+        <h2>ERC-8004 ABI Calldata Generator</h2>
+        <div class="form-grid">
+          <div>
+            <label for="inpLabel">PQ Key Label</label>
+            <input type="text" id="inpLabel" value="qday-alpha-research-v1" />
+          </div>
+          <div>
+            <label for="inpPerTx">Per-Tx Cap (tUSD8)</label>
+            <input type="number" id="inpPerTx" value="25" />
+          </div>
+          <div>
+            <label for="inpDaily">Daily Cap (tUSD8)</label>
+            <input type="number" id="inpDaily" value="100" />
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="primary" id="btnGenCalldata" style="width:100%;">Build EVM Calldata</button>
+          </div>
+        </div>
+        <pre class="code-box" id="calldataBox">Generating calldata...</pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: ARCHITECTURE & EXPLORER -->
+    <section id="tab-arch" class="grid-2 hidden">
+      <div class="panel">
+        <h2>Post-Quantum ERC-8004 &times; x402 Flow</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 640 245">
+            <rect x="14" y="24" width="142" height="72" rx="10" fill="#171230" stroke="#a855f7" stroke-width="1.8"/>
+            <text x="85" y="54" text-anchor="middle" fill="#f1f5f9" font-size="12.5" font-weight="700">AI Agent Client</text>
+            <text x="85" y="74" text-anchor="middle" fill="#94a3b8" font-size="10.5">PQ Key + Nonce</text>
+
+            <line x1="156" y1="60" x2="210" y2="60" stroke="#22d3ee" stroke-width="2"/>
+            <polygon points="210,55 220,60 210,65" fill="#22d3ee"/>
+
+            <rect x="222" y="18" width="186" height="84" rx="10" fill="#171230" stroke="#22d3ee" stroke-width="1.8"/>
+            <text x="315" y="46" text-anchor="middle" fill="#22d3ee" font-size="12.5" font-weight="700">QGuard8004 Policy Gate</text>
+            <text x="315" y="65" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Rep &ge; 70 · PQ Commit Check</text>
+            <text x="315" y="82" text-anchor="middle" fill="#cbd5e1" font-size="10.5">tUSD8 Cap + Nonce Replay</text>
+
+            <line x1="408" y1="60" x2="462" y2="60" stroke="#10b981" stroke-width="2"/>
+            <polygon points="462,55 472,60 462,65" fill="#10b981"/>
+
+            <rect x="474" y="24" width="152" height="72" rx="10" fill="#171230" stroke="#10b981" stroke-width="1.8"/>
+            <text x="550" y="54" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-weight="700">QDay Aevum EVM</text>
+            <text x="550" y="74" text-anchor="middle" fill="#94a3b8" font-size="10.5">Chain 44005 · tUSD8</text>
+
+            <rect x="14" y="138" width="612" height="88" rx="10" fill="#0d0a1c" stroke="#2a224d"/>
+            <text x="32" y="164" fill="#d8b4fe" font-size="12" font-weight="700">Aevum Builder Challenge #1 Verification Summary</text>
+            <text x="32" y="186" fill="#cbd5e1" font-size="11.5">• RPC: https://rpc-test.qday.info | Chain ID: 44005 (0xABE5) | Gas Token: tQDAY</text>
+            <text x="32" y="206" fill="#cbd5e1" font-size="11.5">• tUSD8 Token: 0x456569838f1d43009A91ebA4263147Afd7233483 | Explorer: explorer-test.qday.info</text>
+          </svg>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Reproduce &amp; Verify Locally</h2>
+        <pre class="code-box"># 1. Run 14 Unit &amp; HTTP Integration Tests
+python -m unittest discover -s tests -v
+
+# 2. Live QDay Aevum Testnet (Chain 44005) &amp; tUSD8 Probe
+python scripts/probe_live.py
+
+# 3. Launch Local War Room Server (Port 8830)
+python -m src.server
+
+# Explorer Deep Link:
+# https://explorer-test.qday.info/token/0x456569838f1d43009A91ebA4263147Afd7233483</pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TUSD8_ADDR = "0x456569838f1d43009A91ebA4263147Afd7233483";
+    const FALLBACK_SOL = `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract QGuard8004Vault {
+    address public immutable tusd8Token;
+    // ERC-8004 Identity + Post-Quantum Commitment + x402 Spending Cap Escrow
+    function registerAgent(bytes32 pqKeyCommitment, string calldata metadataUri, uint256 perTxCap, uint256 dailyCap) external returns (uint256);
+    function settleX402Payment(uint256 agentId, address payee, uint256 amount, bytes32 paymentNonce) external;
+}`;
+
+    const localState = {
+      agents: [
+        { agent_id: 1, name: "QDay Alpha Research Agent", operator: "0x3cfb...8341", pq_key_commitment: "0x9f4a8b12...ML-DSA", reputation_score: 92.4, per_tx_cap_tusd8: 25.0, daily_cap_tusd8: 100.0, spent_today_tusd8: 12.5, active: true },
+        { agent_id: 2, name: "Aevum Treasury Arbitrage Bot", operator: "0x7a16...9d82", pq_key_commitment: "0x3c7d1904...ML-DSA", reputation_score: 81.0, per_tx_cap_tusd8: 50.0, daily_cap_tusd8: 250.0, spent_today_tusd8: 210.0, active: true },
+        { agent_id: 3, name: "Unverified Rogue Scraper", operator: "0xdead...bEEF", pq_key_commitment: "0x00000000...MISSING", reputation_score: 41.5, per_tx_cap_tusd8: 10.0, daily_cap_tusd8: 20.0, spent_today_tusd8: 0.0, active: true }
+      ],
+      usedNonces: new Set(),
+      auditLog: [],
+      chain: { rpc_ok: false, chain_id: 44005, chain_id_hex: "0xabe5", block_number: 4994821, gas_price_gwei: 1.0, latency_ms: 0, endpoint: "https://rpc-test.qday.info", tusd8: { symbol: "tUSD8", decimals: 6, total_supply_formatted: 100000000 } }
+    };
+
+    async function probeChain() {
+      const dot = document.getElementById("rpcDot");
+      const txt = document.getElementById("rpcText");
+      try {
+        const res = await fetch("/api/chain-status");
+        if (res.ok) {
+          localState.chain = await res.json();
+        } else throw new Error("not local");
+      } catch (_) {
+        try {
+          const t0 = performance.now();
+          const rpcCall = async (method, params = []) => {
+            const r = await fetch("https://rpc-test.qday.info", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+            });
+            return (await r.json()).result;
+          };
+          const [cid, blk, sup] = await Promise.all([
+            rpcCall("eth_chainId"),
+            rpcCall("eth_blockNumber"),
+            rpcCall("eth_call", [{ to: TUSD8_ADDR, data: "0x18160ddd" }, "latest"])
+          ]);
+          const lat = +(performance.now() - t0).toFixed(1);
+          localState.chain = {
+            rpc_ok: true, network: "QDay Aevum Testnet", endpoint: "https://rpc-test.qday.info",
+            chain_id: parseInt(cid, 16), chain_id_hex: cid, block_number: parseInt(blk, 16),
+            gas_price_gwei: 1.0, latency_ms: lat,
+            tusd8: { address: TUSD8_ADDR, symbol: "tUSD8", decimals: 6, total_supply_formatted: +(parseInt(sup, 16) / 1e6).toFixed(2) }
+          };
+        } catch (err) {
+          localState.chain.rpc_ok = false;
+        }
+      }
+      const c = localState.chain;
+      document.getElementById("kpiChain").textContent = `${c.chain_id} (${c.chain_id_hex})`;
+      document.getElementById("kpiBlockSub").textContent = `Block #${Number(c.block_number).toLocaleString()} · ${c.latency_ms} ms`;
+      document.getElementById("kpiSupply").textContent = Number(c.tusd8.total_supply_formatted || 0).toLocaleString();
+      if (c.rpc_ok) {
+        dot.classList.remove("warn");
+        txt.textContent = `Aevum #${Number(c.block_number).toLocaleString()} (${c.latency_ms} ms)`;
+      } else {
+        dot.classList.add("warn");
+        txt.textContent = `Aevum Snapshot (44005)`;
+      }
+      document.getElementById("chainDetailCard").innerHTML = `
+        <div class="badge ${c.rpc_ok ? 'ok' : 'warn-b'}">${c.rpc_ok ? 'LIVE QDAY AEVUM RPC' : 'SNAPSHOT FALLBACK'}</div>
+        <div style="margin-top:6px;font-weight:700;">Endpoint: <span class="mono">${c.endpoint}</span></div>
+        <div class="muted mono">Chain ID: ${c.chain_id} (${c.chain_id_hex}) | Block: #${Number(c.block_number).toLocaleString()} | Gas: ${c.gas_price_gwei} gwei</div>
+        <div class="muted mono">tUSD8: ${TUSD8_ADDR} | Supply: ${Number(c.tusd8.total_supply_formatted).toLocaleString()} ${c.tusd8.symbol}</div>
+      `;
+    }
+
+    async function loadAgentsAndContract() {
+      try {
+        const [ar, sr] = await Promise.all([fetch("/api/agents"), fetch("/api/contract.sol")]);
+        if (ar.ok) {
+          const ad = await ar.json();
+          localState.agents = ad.agents;
+        }
+        if (sr.ok) {
+          document.getElementById("solCodeBox").textContent = await sr.text();
+        } else { document.getElementById("solCodeBox").textContent = FALLBACK_SOL; }
+      } catch (_) {
+        document.getElementById("solCodeBox").textContent = FALLBACK_SOL;
+      }
+      renderAgents();
+      buildCalldata();
+    }
+
+    function renderAgents() {
+      document.getElementById("kpiAgents").textContent = `${localState.agents.length}`;
+      document.getElementById("agentsTbody").innerHTML = localState.agents.map(a => {
+        const pqOk = a.pq_key_commitment && !a.pq_key_commitment.startsWith("0x00000000");
+        const repOk = a.reputation_score >= 70;
+        return `
+          <tr>
+            <td class="mono">#${a.agent_id}</td>
+            <td>${a.name}</td>
+            <td class="mono">${a.reputation_score.toFixed(1)}</td>
+            <td class="mono">${pqOk ? a.pq_key_commitment.slice(0, 14) + '...' : 'NONE'}</td>
+            <td class="mono">${a.spent_today_tusd8.toFixed(1)} / ${a.daily_cap_tusd8.toFixed(0)}</td>
+            <td><span class="badge ${pqOk && repOk ? 'ok' : 'bad'}">${pqOk && repOk ? 'TRUSTED' : 'BLOCKED'}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      const w = 580, h = 128, padL = 175, padR = 26;
+      const rows = localState.agents.map((a, i) => {
+        const pct = Math.min(100, (a.spent_today_tusd8 / Math.max(a.daily_cap_tusd8, 1)) * 100);
+        const bw = Math.max(4, (pct / 100) * (w - padL - padR));
+        const y = 16 + i * 34;
+        const fill = pct > 80 ? "#f59e0b" : a.reputation_score < 70 ? "#f43f5e" : "#22d3ee";
+        return `
+          <text x="6" y="${y + 15}" fill="#cbd5e1" font-size="11.5">${a.name.slice(0, 22)}</text>
+          <rect x="${padL}" y="${y + 4}" width="${w - padL - padR}" height="14" rx="5" fill="#181230"/>
+          <rect x="${padL}" y="${y + 4}" width="${bw.toFixed(1)}" height="14" rx="5" fill="${fill}"/>
+          <text x="${w - 22}" y="${y + 15}" fill="#94a3b8" font-size="10.5">${pct.toFixed(0)}%</text>
+        `;
+      }).join("");
+      document.getElementById("capSvgWrap").innerHTML = `<svg viewBox="0 0 ${w} ${h}">${rows}</svg>`;
+    }
+
+    async function runX402(agentId, amount, nonce, payee) {
+      let res = null;
+      try {
+        const r = await fetch("/api/settle-x402", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ agent_id: agentId, amount_tusd8: amount, payment_nonce: nonce, payee })
+        });
+        if (r.ok) {
+          res = await r.json();
+          const ar = await fetch("/api/agents");
+          if (ar.ok) localState.agents = (await ar.json()).agents;
+        }
+      } catch (_) {}
+
+      if (!res) {
+        const ag = localState.agents.find(x => x.agent_id === Number(agentId));
+        if (!ag) res = { http_flow: "402 -> 404 BLOCKED", status_code: 404, decision: "BLOCKED_BY_POLICY", reason: "AGENT_NOT_FOUND", agent_id: agentId, amount_tusd8: amount, payment_nonce: nonce };
+        else if (ag.pq_key_commitment.startsWith("0x00000000")) res = { http_flow: "402 -> 403 BLOCKED", status_code: 403, decision: "BLOCKED_BY_POLICY", reason: "MISSING_PQ_KEY_COMMITMENT", agent_id: agentId, amount_tusd8: amount, payment_nonce: nonce };
+        else if (ag.reputation_score < 70) res = { http_flow: "402 -> 403 BLOCKED", status_code: 403, decision: "BLOCKED_BY_POLICY", reason: "REPUTATION_BELOW_THRESHOLD", agent_id: agentId, amount_tusd8: amount, payment_nonce: nonce };
+        else if (localState.usedNonces.has(nonce)) res = { http_flow: "402 -> 409 BLOCKED", status_code: 409, decision: "BLOCKED_BY_POLICY", reason: "REPLAY_NONCE_DETECTED", agent_id: agentId, amount_tusd8: amount, payment_nonce: nonce };
+        else if (amount > ag.per_tx_cap_tusd8) res = { http_flow: "402 -> 403 BLOCKED", status_code: 403, decision: "BLOCKED_BY_POLICY", reason: `EXCEEDS_PER_TX_CAP (${amount} > ${ag.per_tx_cap_tusd8})`, agent_id: agentId, amount_tusd8: amount, payment_nonce: nonce };
+        else if (ag.spent_today_tusd8 + amount > ag.daily_cap_tusd8) res = { http_flow: "402 -> 403 BLOCKED", status_code: 403, decision: "BLOCKED_BY_POLICY", reason: "EXCEEDS_DAILY_CAP", agent_id: agentId, amount_tusd8: amount, payment_nonce: nonce };
+        else {
+          localState.usedNonces.add(nonce);
+          ag.spent_today_tusd8 += amount;
+          res = { http_flow: "402 Payment Required -> 200 OK", status_code: 200, decision: "APPROVED_SETTLED", reason: "ERC-8004 + PQ key + caps + nonce verified", agent_id: agentId, amount_tusd8: amount, payment_nonce: nonce, receipt_hash: "0x" + Math.random().toString(16).slice(2).padEnd(64, "a") };
+        }
+      }
+
+      localState.auditLog.unshift(res);
+      document.getElementById("kpiChecks").textContent = `${localState.auditLog.length}`;
+      const ok = res.decision === "APPROVED_SETTLED";
+      document.getElementById("lastDecisionCard").innerHTML = `
+        <div class="badge ${ok ? 'ok' : 'bad'}">${res.http_flow}</div>
+        <div style="margin-top:6px;font-weight:700;">${res.decision} — ${res.reason}</div>
+        <div class="muted mono">${res.receipt_hash ? 'Receipt: ' + res.receipt_hash : 'Blocked before tUSD8 transferFrom'}</div>
+      `;
+      document.getElementById("auditLogTbody").innerHTML = localState.auditLog.slice(0, 8).map(item => `
+        <tr>
+          <td class="mono">${item.http_flow}</td>
+          <td class="mono">#${item.agent_id}</td>
+          <td class="mono">${item.amount_tusd8} tUSD8</td>
+          <td class="mono">${item.payment_nonce}</td>
+          <td><span class="badge ${item.decision === 'APPROVED_SETTLED' ? 'ok' : 'bad'}">${item.reason}</span></td>
+        </tr>
+      `).join("");
+      renderAgents();
+    }
+
+    async function buildCalldata() {
+      const label = document.getElementById("inpLabel").value;
+      const ptx = Number(document.getElementById("inpPerTx").value) || 25;
+      const dly = Number(document.getElementById("inpDaily").value) || 100;
+      try {
+        const r = await fetch(`/api/calldata?label=${encodeURIComponent(label)}&per_tx_tusd8=${ptx}&daily_tusd8=${dly}`);
+        if (r.ok) {
+          document.getElementById("calldataBox").textContent = JSON.stringify(await r.json(), null, 2);
+          return;
+        }
+      } catch (_) {}
+      document.getElementById("calldataBox").textContent = JSON.stringify({
+        function: "registerAgent(bytes32,string,uint256,uint256)",
+        pq_key_label: label,
+        per_tx_cap_units: ptx * 1_000_000,
+        daily_cap_units: dly * 1_000_000,
+        explorer_token_url: `https://explorer-test.qday.info/token/${TUSD8_ADDR}`
+      }, null, 2);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.getAttribute("data-tab");
+        ["registry", "x402", "solidity", "arch"].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== t);
+        });
+      });
+    });
+
+    document.getElementById("btnRefreshChain").addEventListener("click", probeChain);
+    document.getElementById("btnSimulatePay").addEventListener("click", () => {
+      runX402(
+        document.getElementById("selAgent").value,
+        Number(document.getElementById("inpAmount").value),
+        document.getElementById("inpNonce").value,
+        document.getElementById("inpPayee").value
+      );
+    });
+    document.getElementById("btnSimulateReplay").addEventListener("click", () => {
+      runX402(1, 12.5, document.getElementById("inpNonce").value, document.getElementById("inpPayee").value);
+    });
+    document.getElementById("btnSimulateCap").addEventListener("click", () => {
+      runX402(1, 45.0, `cap-test-${Date.now()}`, document.getElementById("inpPayee").value);
+    });
+    document.getElementById("btnGenCalldata").addEventListener("click", buildCalldata);
+
+    probeChain();
+    loadAgentsAndContract();
+  </script>
+</body>
+</html>
